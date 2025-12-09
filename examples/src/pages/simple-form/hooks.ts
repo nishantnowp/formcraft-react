@@ -12,13 +12,21 @@ export const useSimpleForm = () => {
     enableAnalytics: true,
   });
 
-  const { config, values, errors, touched, isFieldVisible, isFieldDisabled, dynamicOptions } = form;
+  const {
+    config,
+    values,
+    errors,
+    touched,
+    isFieldVisible,
+    isFieldDisabled,
+    dynamicOptions,
+  } = form;
 
   const handleSubmit = async (formValues: Record<string, unknown>) => {
     console.log('Simple form submitted:', formValues);
     try {
       // Simulate async operation
-      await new Promise(resolve => resolve(true));
+      await new Promise((resolve) => resolve(true));
       console.log('✅ Form submission successful');
       return { success: true, data: formValues };
     } catch (error) {
@@ -27,26 +35,45 @@ export const useSimpleForm = () => {
     }
   };
 
-  const stats = useMemo(() => ({
-    totalFields: config.fields.length,
-    visibleFields: config.fields.filter(field => isFieldVisible(field.path)).length,
-    disabledFields: config.fields.filter(field => isFieldDisabled(field.path)).length,
-    fieldsWithErrors: Object.keys(errors).filter(key => errors[key]?.length > 0).length,
-    touchedFields: Object.keys(touched).filter(key => touched[key]).length,
-    fieldsWithValues: Object.keys(values).filter(key => {
-      const value = values[key];
-      return value !== undefined && value !== '' && value !== null;
-    }).length,
-    dynamicOptionsCount: dynamicOptions.size,
-  }), [config, values, errors, touched, isFieldVisible, isFieldDisabled, dynamicOptions]);
+  const stats = useMemo(
+    () => ({
+      totalFields: config.fields.length,
+      visibleFields: config.fields.filter((field) => isFieldVisible(field.path))
+        .length,
+      disabledFields: config.fields.filter((field) =>
+        isFieldDisabled(field.path),
+      ).length,
+      fieldsWithErrors: Object.keys(errors).filter(
+        (key) => errors[key]?.length > 0,
+      ).length,
+      touchedFields: Object.keys(touched).filter((key) => touched[key]).length,
+      fieldsWithValues: Object.keys(values).filter((key) => {
+        const value = values[key];
+        return value !== undefined && value !== '' && value !== null;
+      }).length,
+      dynamicOptionsCount: dynamicOptions.size,
+    }),
+    [
+      config,
+      values,
+      errors,
+      touched,
+      isFieldVisible,
+      isFieldDisabled,
+      dynamicOptions,
+    ],
+  );
 
   const validationState = useMemo(() => {
-    const hasErrors = Object.keys(errors).some(key => errors[key]?.length > 0);
+    const hasErrors = Object.keys(errors).some(
+      (key) => errors[key]?.length > 0,
+    );
     const isFormValid = !hasErrors;
     const isFormTouched = Object.keys(touched).length > 0;
-    const isFormDirty = Object.keys(values).some(key => {
+    const isFormDirty = Object.keys(values).some((key) => {
       const currentValue = values[key];
-      const initialValue = initialFormValues[key as keyof typeof initialFormValues];
+      const initialValue =
+        initialFormValues[key as keyof typeof initialFormValues];
       return currentValue !== initialValue;
     });
     return {
@@ -64,4 +91,4 @@ export const useSimpleForm = () => {
     stats,
     validationState,
   };
-}; 
+};
